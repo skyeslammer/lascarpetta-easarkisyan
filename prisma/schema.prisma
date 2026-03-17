@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Пользователи
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String?  // может быть null до оформления
+  phone     String?  // может быть null до оформления
+  address   String?  // может быть null до оформления
+  orders    Order[]  // связь с заказами
+}
+
+// Заказы
+model Order {
+  id          Int         @id @default(autoincrement())
+  name        String?     // имя на момент заказа
+  phone       String?     // телефон на момент заказа
+  address     String?     // адрес на момент заказа
+  comment     String?
+  status      OrderStatus @default(cart)
+  totalPrice  Int         @default(0) // в копейках/рублях
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+  createdAt   DateTime    @default(now())
+  orderDate   DateTime?
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  quantity  Int
+  price     Int     // цена на момент заказа
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dishId    Int
+  dish      Dish @relation(fields: [dishId], references: [id])
+
+  @@unique([orderId, dishId])
+}
+
+model Dish {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  image       String?   // путь к картинке
+  price       Int
+  category    String
+  orderItems  OrderItem[]
+}
+
+// Статусы заказа
+enum OrderStatus {
+  cart        // корзина
+  pending     // ожидает подтверждения
+  preparing   // готовится
+  delivering  // везётся
+  delivered   // доставлен
+  cancelled   // отменён
+}
