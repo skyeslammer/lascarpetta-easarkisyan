@@ -23,7 +23,7 @@ model Order {
   address     String?     // адрес на момент заказа
   comment     String?
   status      OrderStatus @default(cart)
-  totalPrice  Int         @default(0) // в копейках/рублях
+  totalPrice  Int         @default(0) // в рублях
   userId      Int
   user        User        @relation(fields: [userId], references: [id])
   items       OrderItem[]
